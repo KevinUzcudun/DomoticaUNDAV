@@ -1,4 +1,4 @@
-# 🏠 DomoticaUNDAV — Sistema Domótico Distribuido con ESP32
+# DomoticaUNDAV — Sistema Domótico Distribuido con ESP32
 
 ![Platform](https://img.shields.io/badge/Platform-ESP32-blue?logo=espressif)
 ![Protocol](https://img.shields.io/badge/Protocol-ESP--NOW%20%7C%20HTTP%20%7C%20HTTPS-orange)
@@ -11,7 +11,7 @@ Sistema de automatización, monitoreo ambiental y seguridad residencial desarrol
 
 ---
 
-## 📐 Arquitectura del Sistema
+## Arquitectura del Sistema
 
 El sistema divide la carga de procesamiento entre dos nodos especializados:
 
@@ -26,7 +26,7 @@ El sistema divide la carga de procesamiento entre dos nodos especializados:
 
 ---
 
-## ✨ Características Principales
+## Características Principales
 
 * **Iluminación Autónoma Inteligente (Relé 1):** Activa automáticamente la luminaria durante **10 segundos** únicamente cuando se detecta movimiento (**PIR HC-SR501**) y el nivel de luz ambiental está por debajo del umbral configurado (**LDR < 1600**).
 * **Detección de Gas en 3 Niveles (MQ-2):** Señalización visual progresiva mediante LED verde, LED amarillo con intensidad proporcional por **PWM**, LED rojo y alarma acústica con buzzer.
@@ -40,7 +40,7 @@ El sistema divide la carga de procesamiento entre dos nodos especializados:
 
 ---
 
-## 📱 Demostración en Funcionamiento
+## Demostración en Funcionamiento
 
 El sistema ofrece doble interfaz de operación sincronizada en tiempo real: un **dashboard web local** alojado en el ESP32 y un **bot de Telegram** (`@Arqui2DomoticaBot`) con teclado personalizado y alertas push instantáneas.
 
@@ -51,7 +51,7 @@ El sistema ofrece doble interfaz de operación sincronizada en tiempo real: un *
 
 ---
 
-## 🔌 Hardware y Mapa de Pines (GPIO)
+## Hardware y Mapa de Pines (GPIO)
 
 ### Nodo 1 — Unidad Central (`Nodo1_central`)
 
@@ -91,7 +91,7 @@ El sistema ofrece doble interfaz de operación sincronizada en tiempo real: un *
 
 ---
 
-## 🤖 Comandos del Bot de Telegram
+## Comandos del Bot de Telegram
 
 Al enviar cualquier mensaje al bot, se despliega un teclado personalizado (`ReplyKeyboard`) con las siguientes acciones:
 
@@ -119,3 +119,61 @@ El servidor web integrado expone los siguientes endpoints HTTP en la IP asignada
     "r3": false,
     "r4": false
   }
+
+
+---
+
+## Instalación y Configuración
+
+### 1. Librerías Requeridas (Arduino IDE)
+Asegurate de tener instalado el soporte para placas **ESP32 by Espressif Systems** y las siguientes librerías desde el Gestor de Librerías:
+* `UniversalTelegramBot` (por Brian Lough)
+* `ArduinoJson` (por Benoit Blanchon)
+* `DHT sensor library` (por Adafruit)
+* `Adafruit Unified Sensor`
+
+### 2. Configuración del Nodo 1 (`Nodo1_central`)
+Abrí `Nodo1_central/Nodo1_central.ino` y completá tus credenciales de red y Telegram:
+
+    const char* ssid = "TU_RED_WIFI";
+    const char* password = "TU_CONTRASEÑA_WIFI";
+
+    #define BOT_TOKEN "TU_TOKEN_DE_BOTFATHER"
+    #define CHAT_ID "TU_CHAT_ID"
+
+### 3. Configuración de Dirección MAC en Nodo 2 (`Nodo2_Gas_ESPNOW`)
+1. Cargá primero el sketch en el **Nodo 1** y obtené su dirección MAC STA (o consultala con `WiFi.macAddress()`).
+2. Abrí `Nodo2_Gas_ESPNOW/Nodo2_Gas_ESPNOW.ino` y actualizá el arreglo `macNodo1` con la MAC de tu placa:
+
+       uint8_t macNodo1[] = {0x04, 0xb2, 0x47, 0x05, 0xa5, 0xf8};
+
+3. Compilá y subí el código al **Nodo 2**. Al encenderse, escaneará automáticamente los canales Wi-Fi `1` a `13` hasta enlazar con el Nodo 1.
+
+---
+
+## Estructura del Repositorio
+
+    DomoticaUNDAV/
+    ├── assets/
+    │   ├── arquitectura_sistema.svg   # Diagrama de bloques y flujo de datos
+    │   ├── estados_mq2.svg            # Máquina de estados del sensor de gas
+    │   ├── diagrama_nodo1.png         # Esquema de conexiones Fritzing (Nodo 1)
+    │   ├── diagrama_nodo2.png         # Esquema de conexiones Fritzing (Nodo 2)
+    │   ├── demo_web.png               # Captura del Dashboard Web local
+    │   └── demo_telegram.png          # Captura de comandos y alertas en Telegram
+    ├── Docs/
+    │   └── Informe TP Final - Arquitectura de sistemas de Elaboracion de Datos II.pdf
+    ├── Nodo1_central/
+    │   ├── Nodo1_central.ino          # Código fuente Nodo Central (FreeRTOS + Web + Telegram)
+    │   └── index.h                    # Dashboard HTML/CSS/JS embebido en PROGMEM
+    ├── Nodo2_Gas_ESPNOW/
+    │   └── Nodo2_Gas_ESPNOW.ino       # Código fuente Nodo Remoto (MQ-2 + ESP-NOW)
+    ├── .gitignore
+    ├── LICENSE
+    └── README.md
+
+---
+
+## 📄 Licencia
+
+Este proyecto se distribuye bajo la licencia **MIT**. Consultá el archivo [LICENSE](LICENSE) para más detalles.
