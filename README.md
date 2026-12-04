@@ -40,9 +40,24 @@ El sistema divide la carga de procesamiento entre dos nodos especializados:
 
 ---
 
+## 📱 Demostración en Funcionamiento
+
+El sistema ofrece doble interfaz de operación sincronizada en tiempo real: un **dashboard web local** alojado en el ESP32 y un **bot de Telegram** (`@Arqui2DomoticaBot`) con teclado personalizado y alertas push instantáneas.
+
+| Dashboard Web Local (LAN) | Bot de Telegram (`Arqui2DomoticaBot`) |
+| :---: | :---: |
+| <img src="assets/demo_web.png" alt="Dashboard Web Centro de Control Domótico" width="290"> | <img src="assets/demo_telegram.png" alt="Bot de Telegram Arqui2DomoticaBot" width="290"> |
+| **Monitoreo y control en red local:** Lectura en vivo de temperatura (`27.6 °C`) y humedad (`68.7 %`), curva histórica de concentración de gas **MQ-2** con líneas de umbral (Normal, Moderado y Crítico) y conmutación táctil de los **Relés 2, 3 y 4**. | **Control remoto y alertas críticas:** Ejecución inmediata de comandos (`/rele2_on`, `/rele2_off`, `/estado`) desde el teclado integrado (`ReplyKeyboard`) y recepción automática de notificaciones ante picos de gas (`> 1500`) detectados en el Nodo 2. |
+
+---
+
 ## 🔌 Hardware y Mapa de Pines (GPIO)
 
 ### Nodo 1 — Unidad Central (`Nodo1_central`)
+
+<p align="center">
+  <img src="assets/diagrama_nodo1.png" alt="Diagrama de conexiones Nodo 1 Central" width="85%">
+</p>
 
 | Componente | Función | Pin ESP32 | Notas Técnicas |
 | :--- | :--- | :---: | :--- |
@@ -50,21 +65,29 @@ El sistema divide la carga de procesamiento entre dos nodos especializados:
 | **HC-SR04 (TRIG)** | Sensor Ultrasónico (Disparo) | `GPIO 13` | Salida digital |
 | **HC-SR04 (ECHO)** | Sensor Ultrasónico (Eco) | `GPIO 12` | Timeout `30 ms` |
 | **HC-SR501 (PIR)** | Detector de Movimiento | `GPIO 14` | Entrada digital |
-| **Sensor LDR** | Nivel de Iluminación Ambiental | `GPIO 34` | Entrada ADC (`Umbral < 1600`) |
+| **Sensor LDR** | Nivel de Iluminación Ambiental | `GPIO 34` | Divisor resistivo a ADC (`Umbral < 1600`) |
 | **Módulo Relé — Canal 1** | Luz Automática (PIR + LDR) | `GPIO 23` | Lógica activa en bajo (`LOW`), retención `10s` |
 | **Módulo Relé — Canal 2** | Carga Controlada 2 | `GPIO 19` | Control vía Web y Telegram |
 | **Módulo Relé — Canal 3** | Carga Controlada 3 | `GPIO 18` | Control vía Web y Telegram |
 | **Módulo Relé — Canal 4** | Carga Controlada 4 | `GPIO 5` | Control vía Web y Telegram |
 
+> **Nota de alimentación:** El módulo de 4 relés y los periféricos de 5V se alimentan mediante una fuente externa dedicada de **5V DC** con tierra común (`GND`) compartida con el ESP32 para evitar caídas de tensión durante la conmutación de bobinas.
+
 ### Nodo 2 — Sensor Remoto de Gas (`Nodo2_Gas_ESPNOW`)
+
+<p align="center">
+  <img src="assets/diagrama_nodo2.png" alt="Diagrama de conexiones Nodo 2 Gas ESP-NOW" width="85%">
+</p>
 
 | Componente | Función | Pin ESP32 | Notas Técnicas |
 | :--- | :--- | :---: | :--- |
-| **Sensor MQ-2** | Detección de Gas / Humo | `GPIO 35` | Entrada ADC (promedio de 5 muestras) |
+| **Sensor MQ-2** | Detección de Gas / Humo | `GPIO 35` | Entrada ADC con divisor resistivo (`5V` a `3.3V`), promedio de 5 muestras |
 | **LED Verde** | Indicador Estado Normal | `GPIO 14` | `Lectura < 500` |
 | **LED Amarillo** | Indicador Nivel Moderado | `GPIO 27` | Salida PWM (`500` a `1500`) |
 | **LED Rojo** | Indicador Alerta Crítica | `GPIO 26` | `Lectura > 1500` |
 | **Buzzer Activo** | Alarma Sonora Local | `GPIO 25` | Se activa junto con el LED Rojo |
+
+> **Protección de entrada analógica:** Dado que el sensor MQ-2 opera a **5V** y los pines ADC del ESP32 toleran hasta **3.3V**, la salida analógica (`A0`) se acondiciona mediante un divisor resistivo antes de ingresar al `GPIO 35`.
 
 ---
 
